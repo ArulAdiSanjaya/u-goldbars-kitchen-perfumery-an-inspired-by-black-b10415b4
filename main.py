@@ -78,6 +78,27 @@ def validate(text: str) -> None:
     assert coffee + vanilla > concentrate / 2, "coffee+vanilla carry the blend"
     assert lift < coffee, "florals/pear/pepper stay a lift, not the lead"
     assert base < coffee + vanilla, "patchouli/cedar ground, never swamp"
+    # Ratio, not just order: coffee leads vanilla by a fifth, enough
+    # to taste bitter first without turning the blend into espresso.
+    assert abs(coffee / vanilla - 1.2) < 1e-9, "coffee:vanilla must be 1.2:1"
+    # Skin-plausible ceilings in the finished parfum: the spark
+    # (pink pepper) stays at half a percent, no single floral
+    # exceeds the coffee, and the base stays a dry floor.
+    assert FORMULA["pink pepper oil"] / total <= 0.005, "pink pepper <= 0.5%"
+    assert FORMULA["jasmine absolute"] < coffee, "jasmine under coffee"
+    assert base / total <= 0.04, "patchouli+cedar <= 4% finished"
+    # Mixing order is part of the recipe: thick absolutes dissolve
+    # first, base next, volatile lift last -- and the safety lines
+    # must survive any future edit verbatim in substance.
+    assert (
+        text.index("coffee+vanilla")
+        < text.index("patchouli+cedar")
+        < text.index("pink pepper last")
+        < text.index("Macerate 14 days")
+        < text.index("Patch test")
+    ), "dissolve, base, lift last, macerate, patch test -- in that order"
+    assert "24-48h" in text and "IFRA" in text, "patch wait + IFRA check"
+    assert "Too sweet? Cut vanilla by 0.15g" in text, "iteration guidance"
 
 
 def main() -> None:
